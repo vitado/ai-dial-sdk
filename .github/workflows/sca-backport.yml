@@ -1,0 +1,41 @@
+name: Security backport
+
+on:
+  workflow_dispatch:
+    inputs:
+      lines:
+        description: "Comma list of release lines X.Y (narrows the window)"
+        default: ""
+      force:
+        description: "Act at once, skip the hash and schedule checks"
+        type: boolean
+        default: false
+      dry-run:
+        description: "Compute and verify, write nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  statuses: read
+  pull-requests: read
+  packages: read
+
+jobs:
+  backport:
+    uses: vitado/sca-backport-lab/.github/workflows/sca_backport.yml@5586ec89b0a396ee40a5f92ffdbfa57837362306
+    with:
+      lines: ${{ inputs.lines }}
+      dev-branch: sca-dev
+      force: ${{ inputs.force || false }}
+      dry-run: ${{ inputs.dry-run || false }}
+      app-slug: vitado-sca-fix-test
+      app-client-id: ${{ vars.APP_CLIENT_ID }}
+    secrets:
+      app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
+      GPR_USERNAME: ${{ secrets.GPR_USERNAME }}
+      GPR_PASSWORD: ${{ secrets.GPR_PASSWORD }}
+      BASE_REGISTRY_USER: ${{ secrets.BASE_REGISTRY_USER }}
+      BASE_REGISTRY_PASSWORD: ${{ secrets.BASE_REGISTRY_PASSWORD }}
